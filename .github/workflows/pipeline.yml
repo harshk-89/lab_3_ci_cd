@@ -1,0 +1,24 @@
+name: Retail Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v2
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    - name: Install dependencies
+      run: pip install pandas pytest
+    - name: Run tests
+      run: |
+        cd pipeline
+        pytest -v
+    - name: Run pipeline
+      run: |
+        cd pipeline
+        python main.py
