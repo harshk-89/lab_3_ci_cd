@@ -126,7 +126,11 @@ def transform_data(df: pd.DataFrame):
         (revenue_by_category, daily_sales)
     """
     logger.info("Transforming data …")
-    df["total"] = df["price"] * df["quantity"]
+    if "discounted_total" in df.columns:
+        df["total"] = df["discounted_total"]
+        logger.info("  Using discounted_total for revenue calculation")
+    else:
+        df["total"] = df["price"] * df["quantity"]
 
     revenue = df.groupby("category")["total"].sum().reset_index()
     revenue.columns = ["category", "total_revenue"]
@@ -237,6 +241,9 @@ def run_pipeline(
 
     # 3. Optimize
     df = optimize_data(df, incremental_after=incremental_after)
+
+    # 3.5 Schema Change (Exercise 1)
+    df = apply_discount(df, discount_rate=0.10)
 
     # 4. Transform
     revenue, daily_sales = transform_data(df)
